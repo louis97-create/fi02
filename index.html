@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>연애 스타일 테스트</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h1 { font-size: 22px; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #ff6b81;
+      color: white;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #ff4757;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <h1>연애 스타일 테스트</h1>
+    <button class="btn" onclick="startQuiz()">시작하기</button>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "연인이 연락이 늦을 때 나는?",
+        a: [
+          { text: "계속 기다린다", type: "헌신형" },
+          { text: "나도 신경 안 쓴다", type: "자유형" }
+        ]
+      },
+      {
+        q: "데이트 스타일은?",
+        a: [
+          { text: "계획적으로", type: "안정형" },
+          { text: "즉흥적으로", type: "자유형" }
+        ]
+      },
+      {
+        q: "싸움이 나면?",
+        a: [
+          { text: "바로 풀고 싶다", type: "헌신형" },
+          { text: "시간을 둔다", type: "독립형" }
+        ]
+      },
+      {
+        q: "애정 표현은?",
+        a: [
+          { text: "많이 하는 편", type: "헌신형" },
+          { text: "필요할 때만", type: "독립형" }
+        ]
+      },
+      {
+        q: "이상적인 연애는?",
+        a: [
+          { text: "항상 함께", type: "헌신형" },
+          { text: "각자의 시간 존중", type: "자유형" }
+        ]
+      }
+    ];
+
+    let current = 0;
+    let result = {};
+
+    function startQuiz() {
+      current = 0;
+      result = {};
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const app = document.getElementById("app");
+      const q = questions[current];
+
+      app.innerHTML = `<h2>${q.q}</h2>` +
+        q.a.map((ans, i) =>
+          `<button class="btn" onclick="answer(${i})">${ans.text}</button>`
+        ).join('');
+    }
+
+    function answer(index) {
+      const type = questions[current].a[index].type;
+      result[type] = (result[type] || 0) + 1;
+      current++;
+
+      if (current < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      let topType = Object.keys(result).reduce((a, b) => result[a] > result[b] ? a : b);
+
+      let desc = "";
+      let match = "";
+
+      if (topType === "헌신형") {
+        desc = "당신은 상대에게 헌신적인 스타일입니다.";
+        match = "자유형과 궁합이 좋습니다.";
+      } else if (topType === "자유형") {
+        desc = "당신은 자유로운 연애를 선호합니다.";
+        match = "헌신형과 균형이 잘 맞습니다.";
+      } else if (topType === "독립형") {
+        desc = "당신은 개인 시간을 중요시합니다.";
+        match = "안정형과 잘 맞습니다.";
+      } else {
+        desc = "당신은 안정적인 연애를 추구합니다.";
+        match = "독립형과 잘 어울립니다.";
+      }
+
+      document.getElementById("app").innerHTML = `
+        <h2>결과: ${topType}</h2>
+        <p>${desc}</p>
+        <p><b>추천 궁합:</b> ${match}</p>
+        <button class="btn" onclick="startQuiz()">다시하기</button>
+      `;
+    }
+  </script>
+</body>
+</html>
